@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Prediction History | Crop Price Prediction</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="container wide">
+    <div class="topbar">
+      <div>
+        <h1>📚 Prediction History</h1>
+        <p class="subtitle">Saved predictions for {{ current_user.username }}</p>
+      </div>
+      <div class="nav-links">
+        <a href="/">Predict</a>
+        <a href="/history">History</a>
+        <a href="/logout">Logout</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Recent Predictions</h2>
+
+      {% if records %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Crop</th>
+              <th>Prediction</th>
+              <th>Advice</th>
+              <th>Profit</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for record in records %}
+            <tr>
+              <td>{{ record.created_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+              <td>{{ record.crop }}</td>
+              <td>₹{{ '%.2f'|format(record.predicted_price) }}</td>
+              <td>
+                <span class="pill {{ 'pill-green' if record.suggestion == 'STORE' else 'pill-red' }}">
+                  {{ record.suggestion }}
+                </span>
+              </td>
+              <td class="{{ 'profit-pos' if record.profit >= 0 else 'profit-neg' }}">₹{{ '%.2f'|format(record.profit) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="empty-state">No saved predictions yet. Run a prediction from the home page to start building your history.</p>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>

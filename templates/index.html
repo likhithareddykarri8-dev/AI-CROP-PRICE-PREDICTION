@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Crop Price Prediction</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <div class="page-shell">
+    <div class="container">
+      <header class="topbar">
+        <div class="brand-block">
+          <p class="eyebrow">Crop intelligence dashboard</p>
+          <h1>Crop Price Prediction</h1>
+          <p class="subtitle">A simple dashboard to forecast price, compare profit, and decide whether to sell now or wait.</p>
+        </div>
+
+        <nav class="nav-links" aria-label="Primary">
+          <a href="/">Predict</a>
+          <a href="/history">History</a>
+          {% if current_user %}
+          <span class="user-chip">{{ current_user.username }}</span>
+          <a href="/logout">Logout</a>
+          {% else %}
+          <a href="/login">Login</a>
+          <a href="/register">Register</a>
+          {% endif %}
+        </nav>
+      </header>
+
+      <section class="hero-grid">
+        <div class="hero-copy card accent-card">
+          {% if current_user %}
+          <div class="notice success">Signed in as {{ current_user.username }}. Predictions will be saved to your history.</div>
+          {% else %}
+          <div class="notice">Log in to save your prediction history.</div>
+          {% endif %}
+
+          <h2>Make a faster selling decision</h2>
+          <p>Fill in the crop details below and the app will estimate future price, expected revenue, and total profit in one view.</p>
+
+          <div class="quick-stats">
+            <div class="stat-card">
+              <span>Forecast</span>
+              <strong>Price trend</strong>
+            </div>
+            <div class="stat-card">
+              <span>Advice</span>
+              <strong>Sell or store</strong>
+            </div>
+            <div class="stat-card">
+              <span>History</span>
+              <strong>Saved by user</strong>
+            </div>
+          </div>
+        </div>
+
+        <aside class="hero-side card">
+          <h2>How it helps</h2>
+          <ul class="feature-list">
+            <li>Compare your current mandi price with the predicted price.</li>
+            <li>See whether the profit improves if you wait to sell.</li>
+            <li>Keep your previous predictions in the history page when logged in.</li>
+          </ul>
+        </aside>
+      </section>
+
+      <main class="content-grid">
+        <section class="card form-card">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Step 1</p>
+              <h2>Enter Details</h2>
+            </div>
+            <p class="section-hint">Use the most recent crop and market details you have.</p>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-row">
+              <label>Crop</label>
+              <select id="crop">
+                {% for crop in crops %}
+                <option value="{{ crop }}">{{ crop }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="form-row">
+              <label>Month</label>
+              <input type="number" id="month" value="6" min="1" max="12" />
+            </div>
+
+            <div class="form-row">
+              <label>Season</label>
+              <select id="season">
+                <option value="1">Rabi (Nov–Mar)</option>
+                <option value="2">Kharif (Jun–Oct)</option>
+                <option value="3">Winter (Oct–Dec)</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <label>Rainfall (mm)</label>
+              <input type="number" id="rainfall" value="50" min="0" max="500" />
+            </div>
+
+            <div class="form-row">
+              <label>Current Mandi Price (₹/quintal)</label>
+              <input type="number" id="current_price" value="2000" min="100" />
+            </div>
+
+            <div class="form-row">
+              <label>Quantity (quintals)</label>
+              <input type="number" id="quantity" value="10" min="1" />
+            </div>
+
+            <div class="form-row full-width">
+              <label>Production Cost (₹/quintal)</label>
+              <input type="number" id="cost" value="1400" min="0" />
+            </div>
+          </div>
+
+          <button class="primary-btn" onclick="predict()">Predict</button>
+        </section>
+
+        <section class="card result-card" id="result-box" style="display:none;">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Step 2</p>
+              <h2>Results</h2>
+            </div>
+            <p class="section-hint">The predicted price and recommendation update after each prediction.</p>
+          </div>
+
+          <div class="result-summary">
+            <div class="summary-item">
+              <span>Predicted price</span>
+              <strong id="r-price">—</strong>
+            </div>
+            <div class="summary-item">
+              <span>Advice</span>
+              <strong id="r-suggestion">—</strong>
+            </div>
+          </div>
+
+          <div class="result-detail">
+            <span>Reason</span>
+            <p id="r-reason">—</p>
+          </div>
+
+          <div class="result-grid">
+            <div class="metric-box">
+              <span>Expected Revenue</span>
+              <strong id="r-revenue">—</strong>
+            </div>
+            <div class="metric-box">
+              <span>Total Cost</span>
+              <strong id="r-cost">—</strong>
+            </div>
+            <div class="metric-box">
+              <span>Estimated Profit</span>
+              <strong id="r-profit">—</strong>
+            </div>
+          </div>
+
+          <button class="voice-btn" onclick="speak()">Listen in Telugu</button>
+          <audio id="player" hidden></audio>
+        </section>
+      </main>
+
+      <div class="footer-note">
+        Tip: sign in before predicting if you want the result saved to your history page.
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
